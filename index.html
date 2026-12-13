@@ -175,10 +175,45 @@ foot.append(
   document.createTextNode("PAVILION - Made with ❤︎⁠ by "),
 );
 const hugh = document.createElement("a");
-hugh.href = "https://hugh-portfolio-ten.vercel.app/en";
+const hughPrimary = "https://5ndk.u36.io";
+const hughFallback = "https://hugh-portfolio-ten.vercel.app";
+hugh.href = hughPrimary;
 hugh.target = "_blank";
 hugh.rel = "noopener";
 hugh.textContent = "Hugh";
+
+async function resolveHughUrl() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+
+  try {
+    await fetch(hughPrimary, { method: "HEAD", mode: "no-cors", signal: controller.signal });
+    return hughPrimary;
+  } catch {
+    return hughFallback;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+resolveHughUrl().then((url) => {
+  hugh.href = url;
+});
+
+hugh.addEventListener("click", async (event) => {
+  event.preventDefault();
+  const opened = window.open("", "_blank");
+  if (opened) opened.opener = null;
+
+  const url = await resolveHughUrl();
+  hugh.href = url;
+  if (opened) {
+    opened.location.href = url;
+  } else {
+    window.location.href = url;
+  }
+});
+
 foot.append(hugh, document.createTextNode(""));
 list.appendChild(foot);
 
